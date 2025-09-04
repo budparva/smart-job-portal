@@ -19,13 +19,18 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import TemplateView
+ 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
     path('accounts/', include('accounts.urls')),
+    path('social/', include('social_django.urls', namespace='social')),
     path('jobs/', include('jobs.urls')),
     path('dashboard/', include('dashboard.urls')),
+    # API routes
+    path('api/', include('jobs.api.urls')),
+    path('api/', include('accounts.api.urls')),
 ]
 
 if settings.DEBUG:

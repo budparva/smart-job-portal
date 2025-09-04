@@ -15,6 +15,7 @@ import os
 
 from .models import Job, Application
 from .forms import JobForm, ApplicationForm, JobSearchForm
+from core.tasks import send_email_async
 
 
 class JobListView(ListView):
@@ -279,13 +280,11 @@ def apply_to_job(request, job_id):
                 application.save()
                 messages.success(request, 'Your application has been submitted successfully!')
                 
-                # Send email notification to employer
-                send_mail(
+                # Send email notification to employer (async)
+                send_email_async.delay(
                     f'New Application for: {job.title}',
                     f'You have received a new application from {request.user.email} for the job: {job.title}.',
-                    'noreply@smartjobportal.com',
                     [job.employer.email],
-                    fail_silently=True,
                 )
                 
                 return redirect('dashboard:seeker')

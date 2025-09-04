@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from core.email_utils import send_job_status_update
+from core.models import Notification
 
 
 class ActiveJobManager(models.Manager):
@@ -55,6 +56,14 @@ def notify_employer_on_status_change(sender, instance, created, **kwargs):
     # Or if it was created with a non-pending status (direct approval/rejection)
     if not created or (created and instance.status != 'pending'):
         send_job_status_update(instance)
+        try:
+            Notification.objects.create(
+                user=instance.employer,
+                title=f'Job status updated: {instance.title}',
+                body=f'Status: {instance.get_status_display()}',
+            )
+        except Exception:
+            pass
 
 
 class Application(models.Model):
