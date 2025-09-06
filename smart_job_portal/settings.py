@@ -185,16 +185,41 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='hrbyvgbrkrnsuffq')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='smartjobportal6@gmail.com')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
-# Cache backend: Redis disabled, using local memory cache for demo
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
-    }
-}
+# Redis and Celery configuration
+REDIS_HOST = config('REDIS_HOST', default='127.0.0.1')
+REDIS_PORT = config('REDIS_PORT', default='6379')
+REDIS_DB = config('REDIS_DB', default='0')
+REDIS_URL = config('REDIS_URL', default=f'redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}')
 
-# Celery disabled for demo
-USE_CELERY = False
+# Cache backend: Redis (fallback to local memory if redis client unavailable)
+try:
+    import redis  # noqa: F401
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            },
+            'KEY_PREFIX': 'sjp',
+        }
+    }
+except Exception:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'unique-snowflake',
+        }
+    }
+
+# Celery broker/result backends via Redis
+USE_CELERY = True
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default=REDIS_URL)
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default=REDIS_URL)
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
 
 # Login/Logout URLs
 LOGIN_URL = 'accounts:login'
