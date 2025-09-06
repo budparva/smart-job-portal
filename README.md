@@ -47,12 +47,6 @@ celery -A smart_job_portal worker --loglevel=info  # In separate terminal
 
 Visit `http://127.0.0.1:8000/`
 
-## 📱 API
-
-**Auth**: `POST /api/auth/login/`, `POST /api/auth/register/`, `POST /api/auth/refresh/`
-**Jobs**: `GET /api/jobs/`, `GET /api/jobs/{id}/`, `POST /api/jobs/`, `PUT /api/jobs/{id}/`, `DELETE /api/jobs/{id}/`
-**Applications**: `POST /api/jobs/{id}/apply/`, `GET /api/applications/my/`
-
 ## 🗂️ Structure
 
 ```
@@ -78,10 +72,6 @@ Set `DEBUG=False`, configure PostgreSQL, SMTP, static files, Redis, Celery, HTTP
 ## 👨‍💻 Author
 
 Ali Budparva - [@budparva](https://github.com/budparva)
-
-## 📝 License
-
-MIT License
 
 ---
 
